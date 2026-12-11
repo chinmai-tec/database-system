@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Players{% endblock %}
+
+{% block content %}
+<header class="page-head">
+    <div>
+        <h1>Players</h1>
+        <p>{{ players|length }} registered players.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('add_player') }}">Add player</a>
+</header>
+
+<input class="search" type="search" data-search placeholder="Search by tag, name, team, role or game" aria-label="Search players">
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr><th>Player</th><th>Role</th><th>Age</th><th>Team</th><th><span class="sr">Actions</span></th></tr>
+        </thead>
+        <tbody>
+            {% for p in players %}
+            <tr data-row style="--g: {{ game_color(p.GAME) }}">
+                <td class="stripe">
+                    <div class="person">
+                        <span class="avatar">{{ p.GAMERTAG[:2] }}</span>
+                        <div><b>{{ p.GAMERTAG }}</b><small>{{ p.REALNAME }}</small></div>
+                    </div>
+                </td>
+                <td>{{ p.ROLE }}</td>
+                <td class="num">{{ p.AGE }}</td>
+                <td>
+                    {% if p.TEAM_NAME %}{{ p.TEAM_NAME }} <span class="tag">{{ p.GAME }}</span>{% else %}<span class="muted">No team</span>{% endif %}
+                </td>
+                <td class="actions">
+                    <button class="icon-btn" aria-label="Delete {{ p.GAMERTAG }}"
+                        data-delete="{{ url_for('delete_player', player_id=p.PLAYER_ID) }}"
+                        data-label="{{ p.GAMERTAG }}">Delete</button>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="empty">No players yet. <a href="{{ url_for('add_player') }}">Add the first one.</a></td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p id="no-results" class="empty" hidden>No players match that search.</p>
+</div>
+{% endblock %}

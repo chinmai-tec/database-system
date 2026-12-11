@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Teams{% endblock %}
+
+{% block content %}
+<header class="page-head">
+    <div>
+        <h1>Teams</h1>
+        <p>{{ teams|length }} teams. New teams are created when you add a player to one.</p>
+    </div>
+</header>
+
+<input class="search" type="search" data-search placeholder="Search by team, game or country" aria-label="Search teams">
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr><th>Team</th><th>Game</th><th>Country</th><th>Players</th><th><span class="sr">Actions</span></th></tr>
+        </thead>
+        <tbody>
+            {% for t in teams %}
+            <tr data-row style="--g: {{ game_color(t.GAME) }}">
+                <td class="stripe"><b>{{ t.TEAM_NAME }}</b></td>
+                <td><span class="tag">{{ t.GAME }}</span></td>
+                <td>{{ t.COUNTRY }}</td>
+                <td class="num">{{ t.TOTAL_PLAYERS }}</td>
+                <td class="actions">
+                    <button class="icon-btn" aria-label="Delete {{ t.TEAM_NAME }}"
+                        data-delete="{{ url_for('delete_team', team_id=t.TEAM_ID) }}"
+                        data-label="{{ t.TEAM_NAME }}"
+                        data-note="This also deletes its {{ t.TOTAL_PLAYERS }} player(s). This can't be undone.">Delete</button>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="empty">No teams yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p id="no-results" class="empty" hidden>No teams match that search.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Esports DB{% endblock %} · Esports DB</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+<div class="shell">
+
+    <aside class="sidebar">
+        <a class="brand" href="{{ url_for('dashboard') }}">
+            <span class="brand-mark">E</span>
+            <span class="brand-name">Esports DB</span>
+        </a>
+
+        <nav class="nav">
+            <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+                <span>Overview</span>
+            </a>
+            <a href="{{ url_for('players') }}" class="{{ 'active' if request.endpoint in ('players', 'add_player') }}">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+                <span>Players</span><em>{{ counts.players }}</em>
+            </a>
+            <a href="{{ url_for('teams') }}" class="{{ 'active' if request.endpoint == 'teams' }}">
+                <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-3.6 3-6 7-6s7 2.4 7 6"/><path d="M17 14c3 0 5 1.8 5 4.5"/></svg>
+                <span>Teams</span><em>{{ counts.teams }}</em>
+            </a>
+            <a href="{{ url_for('tournaments') }}" class="{{ 'active' if request.endpoint == 'tournaments' }}">
+                <svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/><path d="M12 14v4M8 21h8"/></svg>
+                <span>Tournaments</span><em>{{ counts.tournaments }}</em>
+            </a>
+        </nav>
+
+        <a class="btn btn-primary side-cta" href="{{ url_for('add_player') }}">Add player</a>
+        <a class="logout" href="{{ url_for('logout') }}">Log out</a>
+    </aside>
+
+    <main class="main">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash flash-{{ category }}" role="status">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+<!-- One confirmation dialog shared by every delete button -->
+<dialog id="confirm-dialog">
+    <form method="post" id="confirm-form">
+        <h2>Delete <span id="confirm-label"></span>?</h2>
+        <p id="confirm-note">This can't be undone.</p>
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-ghost" id="confirm-cancel">Keep it</button>
+            <button type="submit" class="btn btn-danger">Delete</button>
+        </div>
+    </form>
+</dialog>
+
+<script>
+    const dialog = document.getElementById("confirm-dialog");
+
+    document.querySelectorAll("[data-delete]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.getElementById("confirm-form").action = btn.dataset.delete;
+            document.getElementById("confirm-label").textContent = btn.dataset.label;
+            document.getElementById("confirm-note").textContent =
+                btn.dataset.note || "This can't be undone.";
+            dialog.showModal();
+        });
+    });
+    document.getElementById("confirm-cancel").addEventListener("click", () => dialog.close());
+
+    // Live search for any table with data-search
+    const search = document.querySelector("[data-search]");
+    if (search) {
+        const rows = document.querySelectorAll("tbody tr[data-row]");
+        const empty = document.getElementById("no-results");
+        search.addEventListener("input", () => {
+            const q = search.value.trim().toLowerCase();
+            let shown = 0;
+            rows.forEach(r => {
+                const hit = r.textContent.toLowerCase().includes(q);
+                r.hidden = !hit;
+                if (hit) shown++;
+            });
+            if (empty) empty.hidden = shown !== 0;
+        });
+    }
+</script>
+</body>
+</html>

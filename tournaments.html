@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Tournaments{% endblock %}
+
+{% block content %}
+<header class="page-head">
+    <div>
+        <h1>Tournaments</h1>
+        <p>{{ tournaments|length }} tournaments on record.</p>
+    </div>
+</header>
+
+<input class="search" type="search" data-search placeholder="Search by tournament, game, winner or location" aria-label="Search tournaments">
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr><th>Tournament</th><th>Winner</th><th>Prize pool</th><th>Location</th><th><span class="sr">Actions</span></th></tr>
+        </thead>
+        <tbody>
+            {% for t in tournaments %}
+            <tr data-row style="--g: {{ game_color(t.GAME) }}">
+                <td class="stripe"><b>{{ t.TOURNAMENT_NAME }}</b><small>{{ t.GAME }}</small></td>
+                <td>{{ t.WINNER_TEAM }}</td>
+                <td class="num">{{ t.PRIZE_POOL }}</td>
+                <td>{{ t.LOCATION }}</td>
+                <td class="actions">
+                    <button class="icon-btn" aria-label="Delete {{ t.TOURNAMENT_NAME }}"
+                        data-delete="{{ url_for('delete_tournament', tournament_id=t.TOURNAMENT_ID) }}"
+                        data-label="{{ t.TOURNAMENT_NAME }}">Delete</button>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="empty">No tournaments recorded.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p id="no-results" class="empty" hidden>No tournaments match that search.</p>
+</div>
+{% endblock %}

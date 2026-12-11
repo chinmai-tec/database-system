@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+
+{% block content %}
+<header class="page-head">
+    <div>
+        <h1>Overview</h1>
+        <p>{{ stats.players }} players across {{ stats.teams }} teams in {{ stats.games }} games.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('add_player') }}">Add player</a>
+</header>
+
+<section class="tally">
+    <div><strong>{{ stats.players }}</strong> Players</div>
+    <div><strong>{{ stats.teams }}</strong> Teams</div>
+    <div><strong>{{ stats.games }}</strong> Games</div>
+    <div><strong>{{ stats.tournaments }}</strong> Tournaments</div>
+</section>
+
+<h2 class="section-title">Rosters</h2>
+{% if teams %}
+<div class="rosters">
+    {% for team in teams %}
+    <article class="roster" style="--g: {{ game_color(team.GAME) }}">
+        <header>
+            <h3>{{ team.TEAM_NAME }}</h3>
+            <span class="tag">{{ team.GAME }}</span>
+        </header>
+        <p class="muted">{{ team.COUNTRY or "Country unknown" }}</p>
+        <ul>
+            {% for p in roster.get(team.TEAM_ID, []) %}
+            <li><b>{{ p.GAMERTAG }}</b><span>{{ p.ROLE }}</span></li>
+            {% else %}
+            <li class="muted">No players yet</li>
+            {% endfor %}
+        </ul>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<p class="empty">No teams yet. <a href="{{ url_for('add_player') }}">Add a player</a> to create the first one.</p>
+{% endif %}
+
+<h2 class="section-title">Latest tournaments</h2>
+<div class="table-wrap">
+    <table>
+        <thead><tr><th>Tournament</th><th>Winner</th><th>Prize pool</th><th>Location</th></tr></thead>
+        <tbody>
+            {% for t in tournaments %}
+            <tr style="--g: {{ game_color(t.GAME) }}">
+                <td class="stripe"><b>{{ t.TOURNAMENT_NAME }}</b><small>{{ t.GAME }}</small></td>
+                <td>{{ t.WINNER_TEAM }}</td>
+                <td class="num">{{ t.PRIZE_POOL }}</td>
+                <td>{{ t.LOCATION }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="empty">No tournaments recorded.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

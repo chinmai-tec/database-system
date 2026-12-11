@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Log in · Esports DB</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+<div class="login">
+    <section class="login-hero">
+        <span class="brand-mark">E</span>
+        <h1>Every player, team and trophy in one place.</h1>
+        <p>Sign in to manage rosters and tournament results.</p>
+        <div class="stripes" aria-hidden="true">
+            <i style="--g:#ff4655"></i><i style="--g:#f5a524"></i><i style="--g:#c8aa6e"></i><i style="--g:#4cc9f0"></i>
+        </div>
+    </section>
+
+    <section class="login-panel">
+        <form method="post" class="login-form">
+            <h2>Log in</h2>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}" role="alert">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+            <button type="submit" class="btn btn-primary btn-block">Log in</button>
+        </form>
+    </section>
+</div>
+</body>
+</html>
